@@ -1,0 +1,37 @@
+# Codemagic: Windows'tan iOS derlemesi (bulut Mac). Kullanım için NASIL-YAPILIR.md bölüm 11'e bak.
+workflows:
+  ios-testflight:
+    name: Kacakci iOS TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: Kacakci-API-Key   # Codemagic > Teams > Integrations'ta bu adla ekle
+    environment:
+      node: 20
+      xcode: latest
+      cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.ornek.kacakci   # kendi Bundle ID'nle değiştir (capacitor.config.json ile aynı)
+      vars:
+        APP_STORE_APPLE_ID: 0000000000          # App Store Connect > Uygulama bilgisi > Apple ID
+    scripts:
+      - name: Paketleri kur
+        script: |
+          npm install
+          npm install @capacitor/core @capacitor/cli @capacitor/ios @capacitor/haptics
+      - name: iOS projesini oluştur
+        script: |
+          npx cap add ios
+          npx cap sync ios
+      - name: İmza ayarı
+        script: xcode-project use-profiles
+      - name: Derle
+        script: |
+          xcode-project build-ipa --workspace ios/App/App.xcworkspace --scheme App
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

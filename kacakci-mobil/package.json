@@ -1,0 +1,11 @@
+{
+  "name": "kacakci",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "start": "npx serve www",
+    "sync": "npx cap sync",
+    "android": "npx cap open android",
+    "ios": "npx cap open ios"
+  }
+}
