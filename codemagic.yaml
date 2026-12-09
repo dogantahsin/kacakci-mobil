@@ -24,7 +24,13 @@ workflows:
       - name: iOS projesini oluştur
         working_directory: kacakci-mobil
         script: |
-          npx cap add ios
+          npx cap add ios || true
+          MAXV=$(find node_modules -name "*.podspec" -exec grep -ho "deployment_target *= *['\"][0-9.]*['\"]" {} + | grep -o "[0-9][0-9.]*" | sort -V | tail -1)
+          [ -n "$MAXV" ] || MAXV=16.0
+          echo "Gerekli iOS surumu: $MAXV"
+          sed -i '' "s/platform :ios, '[0-9.]*'/platform :ios, '${MAXV}'/" ios/App/Podfile
+          sed -i '' "s/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = ${MAXV};/g" ios/App/App.xcodeproj/project.pbxproj
+          head -5 ios/App/Podfile
           npm install --save-dev @capacitor/assets
           npx capacitor-assets generate --ios --iconBackgroundColor '#000000' || true
           npx cap sync ios
