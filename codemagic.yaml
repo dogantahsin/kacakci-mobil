@@ -10,7 +10,7 @@ workflows:
       groups:
         - signing
       node: 20
-      xcode: latest
+      xcode: 26.5
       cocoapods: default
       vars:
         ADMOB_APP_ID: ca-app-pub-9073538571536940~5848778262
