@@ -1864,7 +1864,7 @@ fs.sort((a,b)=>a.d-b.d);fs.forEach(f=>{const v=f.l>.7?1.18:f.l>.3?1:f.l>-.1?.82:
 const id=c.getImageData(0,0,W,H),dd=id.data;for(let i=3;i<dd.length;i+=4)dd[i]=dd[i]>110?255:0;c.putImageData(id,0,0);
 const cl=document.createElement('canvas');return true}
 (function(){const _g=garage;garage=function(){const h=_g(),sel=GT==='c'?GXC:GXP,q=GT==='c'?V[sel]:P[sel];return h.replace(/<img class="gcar([^"]*)" src="[^"]*" alt="">/,(m,c)=>m3get(q.k)?'<canvas class="gcv'+c+'" width="300" height="188" data-k="'+q.k+'"></canvas>':m)};
-let A=0,T0=0;const tick=t=>{requestAnimationFrame(tick);if(t-T0<60)return;T0=t;const cv=document.querySelector('canvas.gcv');if(cv){A+=.075;m3draw(cv,cv.dataset.k,A)}};requestAnimationFrame(tick);
+let A=0,T0=0;const tick=t=>{requestAnimationFrame(tick);if(t-T0<100)return;T0=t;if(document.hidden||typeof TAB!=='undefined'&&TAB!=='arac')return;const cv=document.querySelector('canvas.gcv');if(cv){A+=.075;m3draw(cv,cv.dataset.k,A)}};requestAnimationFrame(tick);
 const _r=render;render=function(){_r();const cv=document.querySelector('canvas.gcv');if(cv)m3draw(cv,cv.dataset.k,A)};
 const st=document.createElement('style');st.textContent='.gcv{position:relative;z-index:2;width:min(100%,310px);image-rendering:pixelated;margin-top:2px;filter:drop-shadow(0 6px 0 rgba(0,0,0,.25))}.gshow{height:230px}.gplat{bottom:30px}';document.head.appendChild(st)})();
 try{render()}catch(e){console.error(e)}
@@ -2245,9 +2245,9 @@ button.buy{background:linear-gradient(180deg,#63d17a 0%,#38a254 55%,#2b8643 100%
 button.sell{background:linear-gradient(180deg,#f58a68 0%,#d9533a 55%,#b93d27 100%)!important;color:#fff!important;text-shadow:0 2px 0 rgba(0,0,0,.35)}
 button.here,#nav button.on,button.on{background:linear-gradient(180deg,#ffc24a 0%,#f09a1c 55%,#d17b08 100%)!important;color:#fff!important;text-shadow:0 2px 0 rgba(0,0,0,.35)}
 button.ad{background:linear-gradient(180deg,#ffd35c 0%,#ffa81f 55%,#e07f06 100%)!important;color:#3a2200!important;text-shadow:0 1px 0 rgba(255,255,255,.4)}
-button.ad::after,button.buy:not(:disabled)::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.38),transparent);transform:skewX(-18deg);animation:bshine 4.2s ease-in-out infinite;pointer-events:none}
+button.ad::after,button.buy:not(:disabled)::after{content:"";position:absolute;top:0;left:0;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.38),transparent);transform:translateX(-160%) skewX(-18deg);will-change:transform;animation:bshine 4.2s ease-in-out infinite;pointer-events:none}
 button.buy:not(:disabled)::after{animation-duration:6s;opacity:.7}
-@keyframes bshine{0%,55%{left:-70%}100%{left:130%}}
+@keyframes bshine{0%,55%{transform:translateX(-160%) skewX(-18deg)}100%{transform:translateX(300%) skewX(-18deg)}}
 #nav button{border-radius:10px!important}
 #nav{gap:5px}
 button[data-a=go]:not(:disabled){box-shadow:0 5px 0 var(--ol),inset 0 2px 0 rgba(255,255,255,.35),inset 0 -4px 0 rgba(0,0,0,.2)!important;text-shadow:0 2px 0 rgba(0,0,0,.4)}
@@ -3178,6 +3178,12 @@ const _a=act;act=function(d){if(d&&(d.a==='x_dev'||d.a==='x_devin'))return;_a(d)
 const _r=render;render=function(){try{if(S){S.dev=0;if(TAB==='dev')TAB='ana'}}catch(e){}_r()};
 window.devDo=function(){};window.cineTest=undefined;window.toon2=undefined;window.toonTest=undefined;window.depTest=undefined;
 })();
+
+</script>
+<script>
+/* güvenlik: bilinmeyen araç anahtarı olursa çökme, pickup kullan */
+try{[SP,typeof PAL!=='undefined'?PAL:null].forEach(o=>{if(o&&o.pickup)Object.setPrototypeOf(o,new Proxy({},{get:(t,k)=>typeof k==='string'?o.pickup:undefined}))})}catch(e){}
+window.addEventListener('error',e=>{try{console.error('ERR',e.message,e.filename,e.lineno)}catch(_){}});
 
 </script>
 <script>
