@@ -33,6 +33,7 @@ workflows:
           head -5 ios/App/Podfile
           npm install --save-dev @capacitor/assets
           npx capacitor-assets generate --ios --iconBackgroundColor '#000000' || true
+          pod repo update || true
           npx cap sync ios
       - name: AdMob izinleri (Info.plist)
         working_directory: kacakci-mobil
