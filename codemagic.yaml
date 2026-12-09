@@ -7,12 +7,11 @@ workflows:
     integrations:
       app_store_connect: Kacakci-API-Key   # Codemagic > Teams > Integrations'ta bu adla ekle
     environment:
+      groups:
+        - signing
       node: 20
       xcode: latest
       cocoapods: default
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: com.tahsindogan.kacakci   # kendi Bundle ID'nle değiştir (capacitor.config.json ile aynı)
       vars:
         ADMOB_APP_ID: ca-app-pub-9073538571536940~5848778262
         APP_STORE_APPLE_ID: 6845087288          # App Store Connect > Uygulama bilgisi > Apple ID
@@ -54,6 +53,12 @@ workflows:
           LAST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null | tail -1 | tr -dc '0-9')
           NEXT=$(( ${LAST:-0} + 1 ))
           cd ios/App && agvtool new-version -all $NEXT
+      - name: İmza dosyalarını al
+        working_directory: kacakci-mobil
+        script: |
+          keychain initialize
+          app-store-connect fetch-signing-files "com.tahsindogan.kacakci" --type IOS_APP_STORE --create --certificate-key "$CERTIFICATE_PRIVATE_KEY"
+          keychain add-certificates
       - name: İmza ayarı
         working_directory: kacakci-mobil
         script: xcode-project use-profiles
