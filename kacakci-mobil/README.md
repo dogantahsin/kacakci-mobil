@@ -31,7 +31,7 @@ npx cap open ios       # Xcode açılır (Mac)
 - Windows'ta iOS derlemesi yapılamaz. Mac yoksa bulut Mac (Codemagic, GitHub Actions macOS,
   MacinCloud) kullanılabilir.
 - Mağaza hesapları: Apple Developer (yıllık ücretli), Google Play (tek seferlik ücret).
-- `appId` değerini (`com.ornek.kacakci`) kendi paket adınla değiştir.
+- `appId` değerini (`com.tahsindogan.kacakci`) kendi paket adınla değiştir.
 
 ## 3) Gerçek reklam ve satın alma
 Oyundaki reklam ve mağaza şu an **simülasyon**. Yayın öncesi bağlanacaklar:

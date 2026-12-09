@@ -21,11 +21,8 @@
 - Oyunun üstünde kırmızı bir hata şeridi çıkarsa yazısını bana gönder (dokununca kapanır).
 - Kaydı sıfırlamak için: oyunun altındaki "Yeniden başla" butonu.
 
-## 4) Gizli developer sayfası (test için)
-1. Sağ alttaki **menü simgesine** dokun (menü açılır).
-2. **Ana sayfa**'ya art arda **8 kez**, hemen ardından **Araçlar**'a art arda **3 kez** dokun.
-3. Developer sayfası açılır: para, yıl, aşama, polis, ifade, bulmaca, hapis, tefeci, hangar, karaborsa, kumarhane pulu, görev tamamlama ve diyalog düğmeleri vardır.
-4. Yayından önce bu sayfa kaldırılacak.
+## 4) Developer sayfası
+Yayın sürümünde developer sayfası ve gizli dokunma kombinasyonu kaldırıldı.
 
 ## 5) Oyun içi sistemlerin kısa özeti (test ederken bak)
 - **Para akışı:** Her işlemde ekranda +3.000 (yeşil) / -2.000 (kırmızı) çıkar; Ana sayfada "Bugün" kartı net kâr/zararı gösterir.

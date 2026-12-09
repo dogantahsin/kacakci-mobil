@@ -12,18 +12,43 @@ workflows:
       cocoapods: default
       ios_signing:
         distribution_type: app_store
-        bundle_identifier: com.ornek.kacakci   # kendi Bundle ID'nle değiştir (capacitor.config.json ile aynı)
+        bundle_identifier: com.tahsindogan.kacakci   # kendi Bundle ID'nle değiştir (capacitor.config.json ile aynı)
       vars:
-        APP_STORE_APPLE_ID: 0000000000          # App Store Connect > Uygulama bilgisi > Apple ID
+        ADMOB_APP_ID: ca-app-pub-9073538571536940~5848778262
+        APP_STORE_APPLE_ID: 6845087288          # App Store Connect > Uygulama bilgisi > Apple ID
     scripts:
       - name: Paketleri kur
         script: |
           npm install
-          npm install @capacitor/core @capacitor/cli @capacitor/ios @capacitor/haptics
+          npm install @capacitor/core @capacitor/cli @capacitor/ios @capacitor/haptics @capacitor-community/admob @revenuecat/purchases-capacitor @capacitor-community/in-app-review
       - name: iOS projesini oluştur
         script: |
           npx cap add ios
+          npm install --save-dev @capacitor/assets
+          npx capacitor-assets generate --ios --iconBackgroundColor '#000000' || true
           npx cap sync ios
+      - name: AdMob izinleri (Info.plist)
+        script: |
+          PL=ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :GADApplicationIdentifier string $ADMOB_APP_ID" $PL || true
+          /usr/libexec/PlistBuddy -c "Add :NSUserTrackingUsageDescription string Size daha uygun reklamlar gösterebilmek için kullanılır." $PL || true
+          /usr/libexec/PlistBuddy -c "Add :SKAdNetworkItems array" $PL || true
+          /usr/libexec/PlistBuddy -c "Add :SKAdNetworkItems:0 dict" $PL || true
+          /usr/libexec/PlistBuddy -c "Add :SKAdNetworkItems:0:SKAdNetworkIdentifier string cstr6suwn9.skadnetwork" $PL || true
+      - name: Diller, şifreleme beyanı, sadece iPhone
+        script: |
+          PL=ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDevelopmentRegion tr" $PL || true
+          /usr/libexec/PlistBuddy -c "Delete :CFBundleLocalizations" $PL || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleLocalizations array" $PL
+          i=0; for L in tr en es zh-Hant fr el ru ar; do /usr/libexec/PlistBuddy -c "Add :CFBundleLocalizations:$i string $L" $PL; i=$((i+1)); done
+          /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" $PL || true
+          sed -i '' 's/TARGETED_DEVICE_FAMILY = "1,2";/TARGETED_DEVICE_FAMILY = 1;/g' ios/App/App.xcodeproj/project.pbxproj
+      - name: Build numarasını otomatik artır
+        script: |
+          LAST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null | tail -1 | tr -dc '0-9')
+          NEXT=$(( ${LAST:-0} + 1 ))
+          cd ios/App && agvtool new-version -all $NEXT
       - name: İmza ayarı
         script: xcode-project use-profiles
       - name: Derle
