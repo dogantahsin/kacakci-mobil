@@ -20,7 +20,7 @@ workflows:
         working_directory: kacakci-mobil
         script: |
           npm install
-          npm install @capacitor/core @capacitor/cli @capacitor/ios @capacitor/haptics @capacitor-community/admob @revenuecat/purchases-capacitor @capacitor-community/in-app-review
+          npm install @capacitor/core @capacitor/cli @capacitor/ios @capacitor/haptics @capacitor-community/admob @revenuecat/purchases-capacitor@13.8.0 @capacitor-community/in-app-review
       - name: iOS projesini oluştur
         working_directory: kacakci-mobil
         script: |
