@@ -1,0 +1,72 @@
+# Bu dosya deponun en üst seviyesinde durur; proje kacakci-mobil klasöründedir.
+workflows:
+  ios-testflight:
+    name: Kacakci iOS TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: Kacakci-API-Key   # Codemagic > Teams > Integrations'ta bu adla ekle
+    environment:
+      node: 20
+      xcode: latest
+      cocoapods: default
+      vars:
+        ADMOB_APP_ID: ca-app-pub-9073538571536940~5848778262
+        APP_STORE_APPLE_ID: 6845087288          # App Store Connect > Uygulama bilgisi > Apple ID
+    scripts:
+      - name: Paketleri kur
+        working_directory: kacakci-mobil
+        script: |
+          npm install
+          npm install @capacitor/core @capacitor/cli @capacitor/ios @capacitor/haptics @capacitor-community/admob @revenuecat/purchases-capacitor @capacitor-community/in-app-review
+      - name: iOS projesini oluştur
+        working_directory: kacakci-mobil
+        script: |
+          npx cap add ios
+          npm install --save-dev @capacitor/assets
+          npx capacitor-assets generate --ios --iconBackgroundColor '#000000' || true
+          npx cap sync ios
+      - name: AdMob izinleri (Info.plist)
+        working_directory: kacakci-mobil
+        script: |
+          PL=ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :GADApplicationIdentifier string $ADMOB_APP_ID" $PL || true
+          /usr/libexec/PlistBuddy -c "Add :NSUserTrackingUsageDescription string Size daha uygun reklamlar gösterebilmek için kullanılır." $PL || true
+          /usr/libexec/PlistBuddy -c "Add :SKAdNetworkItems array" $PL || true
+          /usr/libexec/PlistBuddy -c "Add :SKAdNetworkItems:0 dict" $PL || true
+          /usr/libexec/PlistBuddy -c "Add :SKAdNetworkItems:0:SKAdNetworkIdentifier string cstr6suwn9.skadnetwork" $PL || true
+      - name: Diller, şifreleme beyanı, sadece iPhone
+        working_directory: kacakci-mobil
+        script: |
+          PL=ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDevelopmentRegion tr" $PL || true
+          /usr/libexec/PlistBuddy -c "Delete :CFBundleLocalizations" $PL || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleLocalizations array" $PL
+          i=0; for L in tr en es zh-Hant fr el ru ar; do /usr/libexec/PlistBuddy -c "Add :CFBundleLocalizations:$i string $L" $PL; i=$((i+1)); done
+          /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" $PL || true
+          sed -i '' 's/TARGETED_DEVICE_FAMILY = "1,2";/TARGETED_DEVICE_FAMILY = 1;/g' ios/App/App.xcodeproj/project.pbxproj
+      - name: Build numarasını otomatik artır
+        working_directory: kacakci-mobil
+        script: |
+          LAST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null | tail -1 | tr -dc '0-9')
+          NEXT=$(( ${LAST:-0} + 1 ))
+          cd ios/App && agvtool new-version -all $NEXT
+      - name: İmza dosyalarını al
+        working_directory: kacakci-mobil
+        script: |
+          keychain initialize
+          app-store-connect fetch-signing-files "com.tahsindogan.kacakci" --type IOS_APP_STORE --create --certificate-key "$CERTIFICATE_PRIVATE_KEY"
+          keychain add-certificates
+      - name: İmza ayarı
+        working_directory: kacakci-mobil
+        script: xcode-project use-profiles
+      - name: Derle
+        working_directory: kacakci-mobil
+        script: |
+          xcode-project build-ipa --workspace ios/App/App.xcworkspace --scheme App
+    artifacts:
+      - kacakci-mobil/build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
